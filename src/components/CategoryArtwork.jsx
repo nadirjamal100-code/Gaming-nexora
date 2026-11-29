@@ -1,7 +1,6 @@
-﻿import { useEffect, useRef } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Sparkles } from '@react-three/drei'
-import { ArtworkFallback } from './ArtworkFallback.jsx'
 
 function GenreObject({ kind, active }) {
   const rig = useRef()
@@ -64,18 +63,24 @@ function GenreObject({ kind, active }) {
 }
 
 export default function CategoryArtwork({ kind, active }) {
-  if (matchMedia('(max-width: 768px)').matches) {
-    return <div className="cat-art" aria-hidden="true"><ArtworkFallback kind={kind} /></div>
-  }
+  const root = useRef(null)
+  const mobile = matchMedia('(max-width: 768px)').matches
+  const [inView, setInView] = useState(!mobile)
+  useEffect(() => {
+    if (!mobile || !root.current) return
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: '180px 0px' })
+    observer.observe(root.current)
+    return () => observer.disconnect()
+  }, [mobile])
   const animate = active && !matchMedia('(prefers-reduced-motion: reduce)').matches
-  return <div className="cat-art" aria-hidden="true">
-    <Canvas dpr={[1, 2]} frameloop={animate ? 'always' : 'demand'} camera={{ position: [0, 0, 3.4], fov: 38 }} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}>
+  return <div className="cat-art" ref={root} aria-hidden="true">
+    {inView && <Canvas dpr={[1, mobile ? 1.25 : 2]} frameloop={animate ? 'always' : 'demand'} camera={{ position: [0, 0, 3.4], fov: 38 }} gl={{ alpha: true, antialias: !mobile, powerPreference: mobile ? 'low-power' : 'high-performance' }}>
       <ambientLight intensity={.75} />
       <pointLight position={[2, 2, 3]} intensity={25} color="#fff1cf" />
       <pointLight position={[-2, -1, 2]} intensity={16} color="#7b8dff" />
       <GenreObject kind={kind} active={animate} />
       {animate && <Sparkles count={14} scale={3.4} size={1.8} speed={.3} color="#ffcf78" />}
-    </Canvas>
+    </Canvas>}
   </div>
 }
 

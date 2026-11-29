@@ -1,7 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Sparkles } from '@react-three/drei'
-import { ArtworkFallback } from './ArtworkFallback.jsx'
 
 function Wheel({ position }) {
   return <mesh position={position} rotation={[0, 0, Math.PI / 2]}>
@@ -100,19 +99,25 @@ function AnimatedArtwork({ slug, active }) {
 }
 
 export default function GameArtwork({ slug, active }) {
-  if (matchMedia('(max-width: 768px)').matches) {
-    return <div className="game-art" aria-hidden="true"><ArtworkFallback slug={slug} /></div>
-  }
+  const root = useRef(null)
+  const mobile = matchMedia('(max-width: 768px)').matches
+  const [inView, setInView] = useState(!mobile)
+  useEffect(() => {
+    if (!mobile || !root.current) return
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: '180px 0px' })
+    observer.observe(root.current)
+    return () => observer.disconnect()
+  }, [mobile])
   const animate = active && !matchMedia('(prefers-reduced-motion: reduce)').matches
-  return <div className="game-art" aria-hidden="true">
-    <Canvas dpr={[1, 2]} frameloop={animate ? 'always' : 'demand'} camera={{ position: [0, 0, 3.65], fov: 38 }} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}>
+  return <div className="game-art" ref={root} aria-hidden="true">
+    {inView && <Canvas dpr={[1, mobile ? 1.25 : 2]} frameloop={animate ? 'always' : 'demand'} camera={{ position: [0, 0, 3.65], fov: 38 }} gl={{ alpha: true, antialias: !mobile, powerPreference: mobile ? 'low-power' : 'high-performance' }}>
       <ambientLight intensity={.8} />
       <pointLight position={[2, 2, 3]} intensity={48} color="#fff1cf" />
       <pointLight position={[-2, -1, 2]} intensity={24} color="#7b8dff" />
       <spotLight position={[0, 3, 2]} intensity={26} color="#ffffff" angle={.7} penumbra={1} />
       <AnimatedArtwork slug={slug} active={animate} />
       {animate && <Sparkles count={18} scale={3.1} size={2.2} speed={.35} color="#ffcf78" />}
-    </Canvas>
+    </Canvas>}
     <span className="art-kicker">HOVER TO ROTATE</span>
   </div>
 }
