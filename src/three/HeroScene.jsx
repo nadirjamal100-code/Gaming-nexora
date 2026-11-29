@@ -65,7 +65,7 @@ function Robot() {
   </Float>
 }
 
-const MODEL_URL = '/models/robot.glb'
+const MODEL_URL = `${import.meta.env.BASE_URL}models/robot.glb`
 const MODEL_HEIGHT = 4.1
 
 class Boundary extends Component {
