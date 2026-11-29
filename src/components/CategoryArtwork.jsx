@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Sparkles } from '@react-three/drei'
+import { ArtworkFallback } from './ArtworkFallback.jsx'
 
 function GenreObject({ kind, active }) {
   const rig = useRef()
@@ -63,6 +64,9 @@ function GenreObject({ kind, active }) {
 }
 
 export default function CategoryArtwork({ kind, active }) {
+  if (matchMedia('(max-width: 768px)').matches) {
+    return <div className="cat-art" aria-hidden="true"><ArtworkFallback kind={kind} /></div>
+  }
   const animate = active && !matchMedia('(prefers-reduced-motion: reduce)').matches
   return <div className="cat-art" aria-hidden="true">
     <Canvas dpr={[1, 2]} frameloop={animate ? 'always' : 'demand'} camera={{ position: [0, 0, 3.4], fov: 38 }} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}>

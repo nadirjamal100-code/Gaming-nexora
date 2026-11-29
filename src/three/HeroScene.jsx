@@ -2,6 +2,7 @@ import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react
 import { Box3, Vector3 } from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { ContactShadows, Environment, Float, Sparkles, useAnimations, useGLTF } from '@react-three/drei'
+import { RobotFallback } from '../components/ArtworkFallback.jsx'
 
 const Dark = ({ c = '#1d2229' }) => <meshStandardMaterial color={c} metalness={.75} roughness={.38} />
 const Steel = ({ c = '#7b8794' }) => <meshStandardMaterial color={c} metalness={.9} roughness={.28} />
@@ -102,8 +103,10 @@ function Model({ url }) {
 export default function HeroScene({ mobile }) {
   const [hasModel, setHasModel] = useState(false)
   useEffect(() => {
+    if (mobile) return
     fetch(MODEL_URL, { method: 'HEAD' }).then(r => setHasModel(r.ok && !(r.headers.get('content-type') || '').includes('text/html'))).catch(() => {})
-  }, [])
+  }, [mobile])
+  if (mobile) return <RobotFallback />
   return <Canvas dpr={[1, mobile ? 1.25 : 2]} camera={{ position: [0, 0, 6.2], fov: 42 }} gl={{ antialias: !mobile, alpha: true, powerPreference: 'high-performance' }}>
     <ambientLight intensity={.45} />
     <pointLight position={[3, 3, 4]} color="#ff9d1a" intensity={46} />

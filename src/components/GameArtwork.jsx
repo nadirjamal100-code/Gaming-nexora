@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Sparkles } from '@react-three/drei'
+import { ArtworkFallback } from './ArtworkFallback.jsx'
 
 function Wheel({ position }) {
   return <mesh position={position} rotation={[0, 0, Math.PI / 2]}>
@@ -99,6 +100,9 @@ function AnimatedArtwork({ slug, active }) {
 }
 
 export default function GameArtwork({ slug, active }) {
+  if (matchMedia('(max-width: 768px)').matches) {
+    return <div className="game-art" aria-hidden="true"><ArtworkFallback slug={slug} /></div>
+  }
   const animate = active && !matchMedia('(prefers-reduced-motion: reduce)').matches
   return <div className="game-art" aria-hidden="true">
     <Canvas dpr={[1, 2]} frameloop={animate ? 'always' : 'demand'} camera={{ position: [0, 0, 3.65], fov: 38 }} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}>
